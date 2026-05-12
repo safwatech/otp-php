@@ -1,0 +1,46 @@
+name: publish
+
+# Fires when release-please publishes a GitHub Release. Packagist publishes
+# `safwatech/otp` by reading the new tag — so this workflow is just a
+# regression gate plus a manual Packagist ping to skip the polling delay.
+# One-time setup: submit https://github.com/safwatech/otp-php at
+# https://packagist.org/packages/submit, then install the Packagist GitHub
+# App on the repo. Set repo secret PACKAGIST_TOKEN (+ optional repo
+# variable PACKAGIST_USERNAME, default `safwatech`) for the notify step.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.sha }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-progress --prefer-dist
+      - run: ./vendor/bin/phpunit
+      - name: Notify Packagist
+        env:
+          PACKAGIST_TOKEN: ${{ secrets.PACKAGIST_TOKEN }}
+          PACKAGIST_USERNAME: ${{ vars.PACKAGIST_USERNAME }}
+        run: |
+          if [ -z "${PACKAGIST_TOKEN}" ]; then
+            echo "PACKAGIST_TOKEN not set — Packagist hasn't been wired up yet."
+            echo "Submit https://github.com/safwatech/otp-php at https://packagist.org/packages/submit,"
+            echo "then add the PACKAGIST_TOKEN secret (and optional PACKAGIST_USERNAME variable)."
+            exit 0
+          fi
+          curl -fsS -XPOST -H 'content-type:application/json' \
+            "https://packagist.org/api/update-package?username=${PACKAGIST_USERNAME:-safwatech}&apiToken=${PACKAGIST_TOKEN}" \
+            -d '{"repository":{"url":"https://github.com/safwatech/otp-php"}}'

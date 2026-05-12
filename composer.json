@@ -1,0 +1,43 @@
+{
+    "name": "safwatech/otp",
+    "description": "Official PHP SDK for the Safwatech OTP / verification platform (OTP, TOTP, magic links, silent push, WebAuthn).",
+    "type": "library",
+    "keywords": ["otp", "totp", "2fa", "authentication", "passwordless", "magic-link", "webauthn", "safwatech"],
+    "homepage": "https://otp.safwatech.com.ly",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Safwatech",
+            "email": "dev@safwatech.com.ly"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "guzzlehttp/guzzle": "^7.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Safwatech\\Otp\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Safwatech\\Otp\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "support": {
+        "issues": "https://github.com/safwatech/otp-php/issues",
+        "source": "https://github.com/safwatech/otp-php"
+    },
+    "minimum-stability": "stable"
+}
